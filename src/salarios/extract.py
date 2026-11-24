@@ -22,6 +22,8 @@ import py7zr
 import yaml
 from py7zr.io import Py7zIO, WriterFactory
 
+from salarios.collect import is_establishments
+
 ROOT = Path(__file__).resolve().parents[2]
 RAW = ROOT / "data" / "raw"
 INTERIM = ROOT / "data" / "interim"
@@ -126,7 +128,7 @@ class FilterFactory(WriterFactory):
 def main(year: str) -> None:
     families = tuple(yaml.safe_load(CONFIG.read_text(encoding="utf-8"))["cbo_familias"])
     # De 2018 em diante, um arquivo por região (RAIS_VINC_PUB_SP.7z); antes, um por UF (SP2010.7z).
-    archives = sorted(a for a in (RAW / year).glob("*.7z") if "ESTAB" not in a.name.upper())
+    archives = sorted(a for a in (RAW / year).glob("*.7z") if not is_establishments(a.name))
     if not archives:
         raise SystemExit(f"nenhum arquivo de vínculos em {RAW / year}")
     INTERIM.mkdir(parents=True, exist_ok=True)

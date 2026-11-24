@@ -69,3 +69,12 @@ def test_old_layout_semicolon_and_cbo_name():
     kept = list(csv.reader(io.StringIO(out.getvalue()), delimiter=";"))
     assert [r[1] for r in kept] == ["213405"]
     assert kept[0][2] == "0000012000,50"
+
+
+def test_establishment_files_are_recognized():
+    from salarios.collect import is_establishments
+
+    assert is_establishments("RAIS_ESTAB_PUB.7z")
+    assert is_establishments("ESTB2017.7z")
+    assert not is_establishments("ES2017.7z")
+    assert not is_establishments("RAIS_VINC_PUB_SP.7z")

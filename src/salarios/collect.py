@@ -32,6 +32,13 @@ MANIFEST = RAW / "manifesto.csv"
 FIELDS = ["arquivo", "origem", "bytes", "sha256", "baixado_em"]
 
 
+def is_establishments(name: str) -> bool:
+    """Arquivo de estabelecimentos, que não tem vínculos: RAIS_ESTAB_PUB.7z (2018 em diante) ou
+    ESTB2017.7z (até 2017)."""
+    upper = name.upper()
+    return "ESTAB" in upper or upper.startswith("ESTB")
+
+
 def connect() -> ftplib.FTP:
     ftp = ftplib.FTP(HOST, encoding=ENCODING, timeout=120)
     ftp.login()
@@ -110,7 +117,7 @@ def main(year: str, with_establishments: bool = True) -> None:
     jobs = [
         (f"{BASE}/{year}", name, size, RAW / year / name)
         for name, size in remote_files(ftp, f"{BASE}/{year}").items()
-        if name.endswith(".7z") and (with_establishments or "ESTAB" not in name.upper())
+        if name.endswith(".7z") and (with_establishments or not is_establishments(name))
     ]
     layout_size = remote_files(ftp, LAYOUT_DIR)[LAYOUT_FILE]
     jobs.append((LAYOUT_DIR, LAYOUT_FILE, layout_size, RAW / "layouts" / LAYOUT_FILE))
