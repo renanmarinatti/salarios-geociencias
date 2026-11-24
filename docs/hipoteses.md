@@ -33,3 +33,22 @@ barragens de rejeito pagam mais que ferrovias e rodovias.
 A correspondência entre CNAE e setor e as regras de qualidade (vínculos curtos, remuneração zerada)
 são definidas na E1, antes de calcular qualquer mediana por setor. Se a E0 mostrar que algo aqui é
 impossível com os dados (por exemplo, um campo que não existe), a correção entra como emenda.
+
+## Emenda 1 — 24/11/2026, na E1, antes de qualquer remuneração por setor
+Motivo: as contagens da E1 (`docs/e1_2025.md`) mostraram duas coisas que impedem testar a H1 como
+foi escrita. Nenhuma remuneração por setor tinha sido calculada.
+
+1. **A CNAE não separa geotecnia de consultoria ambiental.** As duas ficam no mesmo setor, "serviços
+   de geologia e engenharia" (CNAE 71, 74 e sondagem).
+2. **Na faixa de 3 a 7 anos, só três setores passam de 30 vínculos:** petróleo e gás (51), mineração
+   (115) e serviços de geologia e engenharia (148).
+
+**H1, forma testável:** na faixa de 3 a 7 anos, petróleo e gás > mineração > serviços de geologia e
+engenharia. A mesma ordem é verificada nas faixas de 7 a 12 e de 12 anos ou mais, junto com os outros
+setores que passarem de 30 vínculos, como resultado descritivo e não como teste.
+
+**Geotecnia contra ambiental passa para a H4**, comparando as ocupações de engenheiro civil de
+geotecnia (214230) e de engenheiro ambiental (214005). São engenheiros, não geólogos, e o relatório diz
+isso.
+
+A regra de decisão não muda.

@@ -1,0 +1,45 @@
+# Regras de qualidade e medida de remuneração (E1, 24/11/2026).
+# Definidas antes de calcular qualquer remuneração por setor (docs/hipoteses.md).
+
+# Recorte principal da família 2134. Oceanógrafo (213440) sai: é mercado de ciências do mar, não de
+# geologia. Entra no teste de sensibilidade.
+cbo_principal: ["213405", "213410", "213415", "213420", "213425", "213430", "213435"]
+cbo_sensibilidade: ["213440"]
+
+# Medida: remuneração média nominal do ano (total recebido dividido pelos meses trabalhados).
+# Dezembro entra só como sensibilidade, porque pode carregar férias com o terço constitucional.
+remuneracao: "Vl Rem Média Nom"
+remuneracao_sensibilidade: "Vl Rem Dezembro Nom"
+
+# Filtros, aplicados nesta ordem; cada um tem a contagem de quantos vínculos tirou.
+filtros:
+  ativo_31_12: true          # só quem estava empregado no fim do ano: o retrato de um posto ocupado
+  tempo_emprego_min: 6       # meses no vínculo; menos que isso, a média pode ser de admissão ou rescisão
+  horas_min: 30              # jornada semanal; tira meio período e o código 99 (ignorado)
+  horas_max: 44
+  # Tipos de vínculo mantidos: CLT por prazo indeterminado ou determinado e estatutários.
+  # Saem temporários (50), aprendizes (55), avulsos (40), diretores (80) e contratos por prazo ou
+  # lei especial (90 a 97), que têm regras de remuneração próprias.
+  tipos_vinculo: ["10", "15", "20", "25", "30", "31", "35", "60", "65", "70", "75"]
+  remuneracao_min_sm: 1      # em salários mínimos; abaixo disso, com jornada cheia, é erro de registro
+
+salario_minimo: 1518.00      # R$, vigente em 2025
+
+# Faixas de carreira. A RAIS não tem tempo de carreira: a aproximação é idade menos 23, a idade típica
+# de formatura em geologia. Mestrado e doutorado atrasam a entrada, e isso fica declarado.
+idade_formatura: 23
+faixas:
+  - nome: "0-3"
+    min: 0
+    max: 3
+  - nome: "3-7"
+    min: 3
+    max: 7
+  - nome: "7-12"
+    min: 7
+    max: 12
+  - nome: "12+"
+    min: 12
+    max: 99
+
+celula_minima: 30            # vínculos; abaixo disso a célula fica fora do teste (docs/hipoteses.md)

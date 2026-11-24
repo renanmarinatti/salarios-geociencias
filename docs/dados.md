@@ -64,3 +64,35 @@ geoquímico (213420) 38; paleontólogo (213430) 6.
   meses trabalhados?
 - Quais vínculos saem: muito curtos, com remuneração zero, com jornada parcial?
 - Qual a correspondência entre CNAE e setor, definida antes de qualquer mediana?
+
+## E1 — regras, setor e faixas (24/11)
+Tudo fixado antes de calcular remuneração por setor. Regras em `config/regras.yaml` e
+`config/setores.yaml`; funil e células em `docs/e1_2025.md` (`uv run python -m salarios.prepare 2025`).
+
+**Medida:** remuneração média nominal do ano. Dezembro fica para sensibilidade, porque pode carregar
+férias com o terço constitucional.
+
+**Recorte principal:** a família 2134 sem o oceanógrafo, que entra só como sensibilidade.
+
+**Filtros, em ordem:** ativo em 31/12 → 6 meses ou mais no vínculo → jornada de 30 a 44 h → CLT ou
+estatutário → remuneração de 1 salário mínimo ou mais. De 7.271 vínculos sobram **4.699**.
+
+**Setor:** pela CNAE do estabelecimento e, em três casos, pela natureza jurídica:
+- a sede da Petrobras no Rio está registrada como **refino** (1921700, economia mista, 977 vínculos no
+  município do Rio) e vai para petróleo;
+- pesquisa e desenvolvimento (7210000) em **empresa pública** é tratada como SGB/CPRM, setor público;
+  em **economia mista**, como centro de pesquisa da Petrobras, petróleo. São premissas, porque a RAIS
+  pública não traz o CNPJ;
+- administração pública (natureza da série 1) vai para o setor público em qualquer atividade, exceto
+  ensino, que vai para academia.
+
+**Faixas de carreira:** anos de carreira = idade − 23. Com mestrado ou doutorado a entrada atrasa, e
+uma pessoa de 28 anos recém-formada no doutorado cai na faixa de 3 a 7.
+
+**O que as células mostraram:**
+- Na faixa de 3 a 7 anos, só petróleo (51), mineração (115) e serviços de geologia e engenharia (148)
+  passam de 30. A H1 foi emendada para essa forma (`docs/hipoteses.md`, emenda 1).
+- **Petróleo é quase todo veterano:** 1.439 dos 1.659 vínculos têm 12 anos ou mais de carreira. Bate
+  com uma década de pouca contratação de geólogos na Petrobras, mas isso é leitura, não teste.
+- Infraestrutura, água e saneamento e academia só passam de 30 na faixa de 12 anos ou mais.
+- A faixa de 0 a 3 anos tem 75 vínculos no total; não sustenta comparação por setor.

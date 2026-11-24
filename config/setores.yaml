@@ -1,0 +1,76 @@
+# Correspondência entre o empregador e o setor (E1, 24/11/2026).
+#
+# Definida antes de calcular qualquer remuneração por setor (docs/hipoteses.md). As regras são lidas
+# em ordem, e vale a primeira que casar. Cada regra pode olhar:
+#   cnae:     prefixos da CNAE 2.0 subclasse (7 dígitos); "06" casa a divisão inteira
+#   natureza: prefixos da natureza jurídica (4 dígitos); "1" casa toda a administração pública
+#
+# Por que a natureza jurídica entra: na RAIS 2025, a sede da Petrobras no Rio aparece com CNAE de
+# refino (1921700, sociedade de economia mista), e o SGB/CPRM aparece como pesquisa e desenvolvimento
+# (7210000, empresa pública). Só pela CNAE, o primeiro iria para a indústria e o segundo para a academia.
+regras:
+  - setor: academia
+    cnae: ["85"]
+    motivo: "Ensino, público ou privado. Vem antes da administração pública para separar universidades."
+
+  - setor: publico
+    natureza: ["1"]
+    motivo: "Administração pública direta, autarquias e fundações públicas, em qualquer atividade."
+
+  - setor: publico
+    cnae: ["84"]
+    motivo: "Administração pública, quando a natureza jurídica não for da série 1."
+
+  - setor: petroleo
+    cnae: ["72"]
+    natureza: ["2038"]
+    motivo: >-
+      Pesquisa e desenvolvimento em sociedade de economia mista. Premissa: é o centro de pesquisa da
+      Petrobras. Declarada no relatório.
+
+  - setor: publico
+    cnae: ["72"]
+    natureza: ["2011"]
+    motivo: "Pesquisa e desenvolvimento em empresa pública. Premissa: é o SGB/CPRM."
+
+  - setor: academia
+    cnae: ["72"]
+    motivo: "Demais institutos de pesquisa."
+
+  - setor: petroleo
+    cnae: ["06", "0910600", "19"]
+    motivo: "Extração, apoio à extração e refino de petróleo e gás."
+
+  - setor: mineracao
+    cnae: ["05", "07", "08", "09", "23", "24"]
+    motivo: >-
+      Extração mineral e apoio a ela, mais a indústria de minerais não metálicos (cimento, cal) e a
+      metalurgia, que lavram a própria matéria-prima.
+
+  - setor: servicos_tecnicos
+    cnae: ["71", "74", "4312600"]
+    motivo: >-
+      Consultoria e serviços de geologia e engenharia, sondagem. Aqui ficam juntas a geotecnia e a
+      consultoria ambiental: a CNAE não as separa.
+
+  - setor: agua_saneamento
+    cnae: ["36", "37", "38", "39", "4222701", "4399105"]
+    motivo: "Água, esgoto, resíduos, descontaminação, redes de água e poços."
+
+  - setor: infraestrutura
+    cnae: ["35", "41", "42", "43", "49", "52"]
+    motivo: "Energia elétrica, construção, obras e transporte."
+
+  - setor: outros
+    cnae: [""]
+    motivo: "Todo o resto (holdings, terceirização de mão de obra, comércio, TI etc.)."
+
+nomes:
+  petroleo: Petróleo e gás
+  mineracao: Mineração
+  servicos_tecnicos: Serviços de geologia e engenharia
+  infraestrutura: Infraestrutura e obras
+  agua_saneamento: Água, saneamento e resíduos
+  publico: Setor público
+  academia: Academia e pesquisa
+  outros: Outros
