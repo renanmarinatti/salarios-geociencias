@@ -5,6 +5,8 @@ description = "Quanto ganham geólogos no Brasil por setor, função e tempo de 
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.5",
     "pandas",
     "py7zr>=1.1.4",
     "pyyaml",
@@ -33,3 +35,8 @@ select = ["E", "F", "I", "UP", "B"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.ruff.lint.per-file-ignores]
+# O texto dos relatórios em Markdown fica mais legível sem quebrar frases no meio.
+"src/salarios/analyze.py" = ["E501"]
+"src/salarios/series_report.py" = ["E501"]
