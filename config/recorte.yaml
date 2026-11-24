@@ -1,0 +1,11 @@
+# Quais vínculos da RAIS são extraídos dos arquivos brutos.
+#
+# A família 2134 é o recorte principal. As famílias vizinhas servem ao teste de sensibilidade da E1:
+# geólogos registrados como engenheiro ambiental, civil (geotecnia) ou de minas somem do recorte
+# principal, e o teste mede quanto isso pesa. Extrair tudo de uma vez evita descompactar os
+# ~4 GB de novo. Nomes das famílias conferidos na E0 contra os códigos encontrados.
+cbo_familias:
+  "2134": principal   # geólogos, oceanógrafos, geofísicos e afins
+  "2140": vizinha     # engenheiros ambientais e afins
+  "2142": vizinha     # engenheiros civis e afins (inclui geotecnia)
+  "2147": vizinha     # engenheiros de minas e afins

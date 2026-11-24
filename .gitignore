@@ -1,0 +1,26 @@
+# Dependências
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Dados: os arquivos do PDET se baixam de novo com um comando
+# (uv run python -m salarios.collect 2025). Só o manifesto entra no Git.
+data/raw/*
+!data/raw/manifesto.csv
+data/interim/
+data/*.log
+
+# Ambiente e segredos
+.env
+.env.*
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor
+.vscode/*
+.idea/

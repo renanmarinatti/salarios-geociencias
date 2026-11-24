@@ -1,0 +1,35 @@
+[project]
+name = "salarios-geociencias"
+version = "0.1.0"
+description = "Quanto ganham geólogos no Brasil por setor, função e tempo de carreira, com microdados públicos da RAIS."
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "pandas",
+    "py7zr>=1.1.4",
+    "pyyaml",
+    "xlrd>=2.0.2",
+]
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "ruff",
+]
+
+[build-system]
+requires = ["uv_build>=0.8,<0.13"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "salarios"
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
