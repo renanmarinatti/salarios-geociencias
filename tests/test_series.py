@@ -6,9 +6,19 @@ from salarios.series_report import normalize, pearson_ci, to_number
 
 
 def test_normalize_old_and_new_headers():
-    old = ["CBO Ocupação 2002", "CNAE 2.0 Subclasse", "Natureza Jurídica", "Vínculo Ativo 31/12",
-           "Tipo Vínculo", "Qtd Hora Contr", "Tempo Emprego", "Idade", "Vl Remun Média Nom",
-           "Sexo Trabalhador", "Tipo Estab"]
+    old = [
+        "CBO Ocupação 2002",
+        "CNAE 2.0 Subclasse",
+        "Natureza Jurídica",
+        "Vínculo Ativo 31/12",
+        "Tipo Vínculo",
+        "Qtd Hora Contr",
+        "Tempo Emprego",
+        "Idade",
+        "Vl Remun Média Nom",
+        "Sexo Trabalhador",
+        "Tipo Estab",
+    ]
     mapping = normalize(old)
     assert mapping["Vl Remun Média Nom"] == "pay_mean"
     assert mapping["CBO Ocupação 2002"] == "cbo"

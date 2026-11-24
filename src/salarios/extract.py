@@ -42,8 +42,14 @@ def is_cbo_column(name: str) -> bool:
 class LineFilter(Py7zIO):
     """Recebe pedaços descompactados e guarda só as linhas do recorte."""
 
-    def __init__(self, source: str, families: tuple[str, ...], writer: csv.writer,
-                 counts: Counter, header_out: list[list[str]]) -> None:
+    def __init__(
+        self,
+        source: str,
+        families: tuple[str, ...],
+        writer: csv.writer,
+        counts: Counter,
+        header_out: list[list[str]],
+    ) -> None:
         self.source = source
         self.families = families
         self.writer = writer
@@ -65,8 +71,7 @@ class LineFilter(Py7zIO):
             self.delimiter = ";" if line.count(";") > line.count(",") else ","
             reader = csv.reader([line], delimiter=self.delimiter)
             self.header = [name.strip() for name in next(reader)]
-            self.cbo_index = next(i for i, name in enumerate(self.header)
-                                  if is_cbo_column(name))
+            self.cbo_index = next(i for i, name in enumerate(self.header) if is_cbo_column(name))
             if not self.header_out:
                 self.header_out.append(self.header)
             elif self.header_out[0] != self.header:
@@ -133,8 +138,9 @@ def main(year: str) -> None:
         writer = csv.writer(handle, delimiter=SEP, lineterminator="\n")
         for archive in archives:
             print(f"  lendo {archive.name}", flush=True)
-            factory = FilterFactory(archive.name, families=families, writer=writer,
-                                    counts=counts, header_out=header)
+            factory = FilterFactory(
+                archive.name, families=families, writer=writer, counts=counts, header_out=header
+            )
             with py7zr.SevenZipFile(archive, mode="r") as z:
                 z.extract(factory=factory)
 
@@ -142,7 +148,8 @@ def main(year: str) -> None:
     out = INTERIM / f"rais_{year}_recorte.csv"
     with out.open("w", encoding="utf-8", newline="") as handle:
         csv.writer(handle, delimiter=SEP, lineterminator="\n").writerow(
-            [*header[0], "arquivo_origem"])
+            [*header[0], "arquivo_origem"]
+        )
         with body.open(encoding="utf-8") as src:
             for line in src:
                 handle.write(line)

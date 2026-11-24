@@ -6,10 +6,10 @@ from salarios.extract import LineFilter
 
 HEADER = '"Idade","CBO 2002 Ocupação - Código","Vl Rem Média Nom"\n'
 ROWS = [
-    '30,"213405",12000.50\n',   # geólogo: entra
-    '41,"214205",9000.00\n',    # engenheiro civil: entra (vizinha)
-    '25,"411010",2500.00\n',    # assistente administrativo: fica de fora
-    '52,"213415",25000.00\n',   # geofísico: entra
+    '30,"213405",12000.50\n',  # geólogo: entra
+    '41,"214205",9000.00\n',  # engenheiro civil: entra (vizinha)
+    '25,"411010",2500.00\n',  # assistente administrativo: fica de fora
+    '52,"213415",25000.00\n',  # geofísico: entra
 ]
 
 
@@ -38,7 +38,7 @@ def test_keeps_only_families_and_counts_all_lines():
 
 def test_lines_split_across_chunks_are_rebuilt():
     data = (HEADER + "".join(ROWS)).encode("latin-1")
-    chunks = [data[i:i + 7] for i in range(0, len(data), 7)]
+    chunks = [data[i : i + 7] for i in range(0, len(data), 7)]
     assert run(chunks)[0] == run([data])[0]
 
 

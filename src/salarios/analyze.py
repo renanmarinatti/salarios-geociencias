@@ -13,6 +13,7 @@ olhando resultado: os parâmetros vêm de config/regras.yaml, fechado no commit 
 
 from __future__ import annotations
 
+import json
 import sys
 from dataclasses import dataclass
 from itertools import combinations
@@ -174,6 +175,7 @@ def age_curves(base: pd.DataFrame, names: dict, year: str, minimum: int) -> None
         "publico": "#7f7f7f",
     }
     fig, ax = plt.subplots(figsize=(8, 4.8))
+    records = []
     for s in sectors:
         sub = base[base["sector"] == s]
         xs, ys, los, his = [], [], [], []
@@ -187,6 +189,16 @@ def age_curves(base: pd.DataFrame, names: dict, year: str, minimum: int) -> None
             lo, hi = np.percentile(boot, [2.5, 97.5]) / 1000
             los.append(lo)
             his.append(hi)
+            records.append(
+                {
+                    "setor": s,
+                    "idade": labels[centers.index(c)],
+                    "n": len(v),
+                    "p50": round(float(np.median(v)), 2),
+                    "ic95_inf": round(float(lo * 1000), 2),
+                    "ic95_sup": round(float(hi * 1000), 2),
+                }
+            )
         ax.plot(xs, ys, marker="o", color=colors[s], label=names[s], linewidth=2)
         ax.fill_between(xs, los, his, color=colors[s], alpha=0.15, linewidth=0)
     ax.set_xticks(centers, labels)
@@ -209,6 +221,18 @@ def age_curves(base: pd.DataFrame, names: dict, year: str, minimum: int) -> None
     fig.savefig(FIGURES / f"curvas_{year}.svg")
     fig.savefig(FIGURES / f"curvas_{year}.png", dpi=150)
     plt.close(fig)
+    RESULTS.mkdir(exist_ok=True)
+    pd.DataFrame(records).to_csv(RESULTS / f"e2_curvas_{year}.csv", index=False)
+
+
+def save_verdict(key: str, text: str) -> None:
+    """Guarda o veredito de uma hipótese em resultados/vereditos.json, para o relatório e o site."""
+    path = RESULTS / "vereditos.json"
+    data = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    data[key] = text
+    RESULTS.mkdir(exist_ok=True)
+    text_out = json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+    path.write_text(text_out, encoding="utf-8", newline="\n")
 
 
 def sensitivity(
@@ -304,6 +328,8 @@ def main(year: str) -> None:
     verdict, pair_table = h1_section(cells, names, "principal")
     ratios = h2_ratios(cells)
     h2 = h2_verdict(ratios)
+    save_verdict("H1", verdict)
+    save_verdict("H2", h2)
     ratio_rows = [
         [names[s], f"{r:.2f}".replace(".", ","), f"{lo:.2f}–{hi:.2f}".replace(".", ",")]
         for s, (r, lo, hi) in ratios.items()

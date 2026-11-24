@@ -23,8 +23,11 @@ GROUPS = {
 }
 # Tamanho do estabelecimento na RAIS: 1 = nenhum empregado, 2 = 1 a 4, 3 = 5 a 9, 4 = 10 a 19,
 # 5 = 20 a 49, 6 = 50 a 99, 7 = 100 a 249, 8 = 250 a 499, 9 = 500 a 999, 10 = 1.000 ou mais.
-SIZE = {"até 19 empregados": ["1", "2", "3", "4"], "20 a 99": ["5", "6"],
-        "100 ou mais": ["7", "8", "9", "10"]}
+SIZE = {
+    "até 19 empregados": ["1", "2", "3", "4"],
+    "20 a 99": ["5", "6"],
+    "100 ou mais": ["7", "8", "9", "10"],
+}
 
 
 def money_k(x: float) -> str:
@@ -47,39 +50,42 @@ def main(year: str) -> None:
     size_rows = []
     for label, codes in SIZE.items():
         sub = studies[studies["firm_size"].isin(codes)]
-        size_rows.append([label, fmt(len(sub)),
-                          money_k(sub["pay"].median()) if len(sub) >= minimum else "—"])
+        size_rows.append(
+            [label, fmt(len(sub)), money_k(sub["pay"].median()) if len(sub) >= minimum else "—"]
+        )
 
-    text = "\n".join([
-        f"# E5 — trabalho regulatório, RAIS {year}",
-        "",
-        f"Gerado por `uv run python -m salarios.regulatorio {year}`.",
-        "",
-        "## O que ficou de fora",
-        "A demanda pelo trabalho regulatório seria medida com os dados abertos da ANM (requerimentos",
-        "por ano, fase, substância e lugar). Em 24/11/2026 o servidor `app.anm.gov.br` reiniciou a",
-        "conexão em todas as tentativas, por terminal e por navegador, e a página de dados.gov.br só",
-        "lista os arquivos com JavaScript. Essa parte fica pendente.",
-        "",
-        "## Onde a RAIS enxerga geólogos que poderiam fazer esse trabalho",
-        "Geólogos e geofísicos da base da E1 (com as mesmas regras), por atividade do empregador.",
-        "",
-        md_table(["atividade do empregador", "vínculos", "mediana"], rows),
-        "",
-        "Só um geólogo com carteira assinada trabalha em escritório jurídico. A consultoria regulatória,",
-        "se existe com vínculo CLT, está dentro de \"estudos geológicos\" e de \"engenharia\", misturada",
-        "com sondagem, geotecnia e ambiental, e a RAIS não a separa.",
-        "",
-        "## Estudos geológicos por porte do estabelecimento",
-        "As empresas pequenas são onde se esperaria a consultoria de processos na ANM.",
-        "",
-        md_table(["porte", "vínculos", "mediana"], size_rows),
-        "",
-        "## Conclusão da etapa",
-        "Evidência salarial fraca, como o plano previa: a função regulatória não aparece na RAIS, e",
-        "quem a exerce como autônomo, PJ ou responsável técnico por processo nem entra na base.",
-        "",
-    ])
+    text = "\n".join(
+        [
+            f"# E5 — trabalho regulatório, RAIS {year}",
+            "",
+            f"Gerado por `uv run python -m salarios.regulatorio {year}`.",
+            "",
+            "## O que ficou de fora",
+            "A demanda pelo trabalho regulatório seria medida com os dados abertos da ANM (requerimentos",
+            "por ano, fase, substância e lugar). Em 24/11/2026 o servidor `app.anm.gov.br` reiniciou a",
+            "conexão em todas as tentativas, por terminal e por navegador, e a página de dados.gov.br só",
+            "lista os arquivos com JavaScript. Essa parte fica pendente.",
+            "",
+            "## Onde a RAIS enxerga geólogos que poderiam fazer esse trabalho",
+            "Geólogos e geofísicos da base da E1 (com as mesmas regras), por atividade do empregador.",
+            "",
+            md_table(["atividade do empregador", "vínculos", "mediana"], rows),
+            "",
+            "Só um geólogo com carteira assinada trabalha em escritório jurídico. A consultoria regulatória,",
+            'se existe com vínculo CLT, está dentro de "estudos geológicos" e de "engenharia", misturada',
+            "com sondagem, geotecnia e ambiental, e a RAIS não a separa.",
+            "",
+            "## Estudos geológicos por porte do estabelecimento",
+            "As empresas pequenas são onde se esperaria a consultoria de processos na ANM.",
+            "",
+            md_table(["porte", "vínculos", "mediana"], size_rows),
+            "",
+            "## Conclusão da etapa",
+            "Evidência salarial fraca, como o plano previa: a função regulatória não aparece na RAIS, e",
+            "quem a exerce como autônomo, PJ ou responsável técnico por processo nem entra na base.",
+            "",
+        ]
+    )
     (DOCS / f"e5_{year}.md").write_text(text, encoding="utf-8", newline="\n")
     print(text)
 

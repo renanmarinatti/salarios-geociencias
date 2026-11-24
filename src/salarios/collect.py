@@ -107,9 +107,11 @@ def fetch(job: tuple[str, str, int, Path]) -> tuple[str, str, int, Path]:
 def main(year: str, with_establishments: bool = True) -> None:
     manifest = read_manifest()
     ftp = connect()
-    jobs = [(f"{BASE}/{year}", name, size, RAW / year / name)
-            for name, size in remote_files(ftp, f"{BASE}/{year}").items()
-            if name.endswith(".7z") and (with_establishments or "ESTAB" not in name.upper())]
+    jobs = [
+        (f"{BASE}/{year}", name, size, RAW / year / name)
+        for name, size in remote_files(ftp, f"{BASE}/{year}").items()
+        if name.endswith(".7z") and (with_establishments or "ESTAB" not in name.upper())
+    ]
     layout_size = remote_files(ftp, LAYOUT_DIR)[LAYOUT_FILE]
     jobs.append((LAYOUT_DIR, LAYOUT_FILE, layout_size, RAW / "layouts" / LAYOUT_FILE))
     ftp.quit()

@@ -19,7 +19,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
-from salarios.analyze import FIGURES, RESULTS, money_k  # noqa: E402
+from salarios.analyze import FIGURES, RESULTS, money_k, save_verdict  # noqa: E402
 from salarios.collect import RAW  # noqa: E402
 from salarios.prepare import (  # noqa: E402
     DOCS,
@@ -33,9 +33,24 @@ from salarios.prepare import (  # noqa: E402
 )
 
 # Salário mínimo nacional vigente em dezembro de cada ano (R$).
-MINIMUM_WAGE = {2010: 510, 2011: 545, 2012: 622, 2013: 678, 2014: 724, 2015: 788, 2016: 880,
-                2017: 937, 2018: 954, 2019: 998, 2020: 1045, 2021: 1100, 2022: 1212, 2023: 1320,
-                2024: 1412, 2025: 1518}
+MINIMUM_WAGE = {
+    2010: 510,
+    2011: 545,
+    2012: 622,
+    2013: 678,
+    2014: 724,
+    2015: 788,
+    2016: 880,
+    2017: 937,
+    2018: 954,
+    2019: 998,
+    2020: 1045,
+    2021: 1100,
+    2022: 1212,
+    2023: 1320,
+    2024: 1412,
+    2025: 1518,
+}
 
 # O nome das colunas mudou ao longo dos anos. Para cada campo, os nomes possíveis, do mais novo ao
 # mais antigo. A comparação ignora maiúsculas e acentos mal decodificados.
@@ -99,8 +114,11 @@ def ipca_annual() -> pd.Series:
 
 
 def commodities() -> pd.DataFrame:
-    raw = pd.read_excel(RAW / "externos" / "CMO-Historical-Data-Annual.xlsx",
-                        sheet_name="Annual Prices (Nominal)", header=None)
+    raw = pd.read_excel(
+        RAW / "externos" / "CMO-Historical-Data-Annual.xlsx",
+        sheet_name="Annual Prices (Nominal)",
+        header=None,
+    )
     names = raw.iloc[6].tolist()
     data = raw.iloc[8:].copy()
     data.columns = ["year", *names[1:]]
@@ -112,13 +130,14 @@ def commodities() -> pd.DataFrame:
 
 
 def prepare_year(df: pd.DataFrame, year: int, rules: dict, sectors: dict) -> pd.DataFrame:
-    year_rules = {**rules, "salario_minimo": MINIMUM_WAGE[year],
-                  "remuneracao": "Vl Rem Média Nom"}
+    year_rules = {**rules, "salario_minimo": MINIMUM_WAGE[year], "remuneracao": "Vl Rem Média Nom"}
     base = df[df["cbo"].isin(rules["cbo_principal"])].copy()
     base["pay_dec"] = np.nan
     base, _ = apply_filters(base, year_rules)
-    base["sector"] = [assign_sector(c, n, sectors["regras"])
-                      for c, n in zip(base["cnae"], base["legal_nature"], strict=True)]
+    base["sector"] = [
+        assign_sector(c, n, sectors["regras"])
+        for c, n in zip(base["cnae"], base["legal_nature"], strict=True)
+    ]
     base["band"] = [career_band(a, rules["idade_formatura"], rules["faixas"]) for a in base["age"]]
     return base
 
@@ -145,26 +164,39 @@ def h3(series: pd.DataFrame, prices: pd.DataFrame) -> tuple[str, list[list[str]]
             p = price_dlog[price].shift(lag).reindex(dlog.index)
             ok = p.notna()
             r, lo, hi = pearson_ci(dlog.loc[ok, sector].to_numpy(), p[ok].to_numpy())
-            corr_rows.append([sector, price, str(lag), str(int(ok.sum())),
-                              f"{r:.2f}".replace(".", ","),
-                              f"{lo:.2f} a {hi:.2f}".replace(".", ",")])
+            corr_rows.append(
+                [
+                    sector,
+                    price,
+                    str(lag),
+                    str(int(ok.sum())),
+                    f"{r:.2f}".replace(".", ","),
+                    f"{lo:.2f} a {hi:.2f}".replace(".", ","),
+                ]
+            )
             if sector == "petroleo" and (sector not in best or r > best[sector][0]):
                 best[sector] = (r, lo, hi)
     part2 = best["petroleo"][1] > 0
     if part1 and part2:
         verdict = "confirmada (como indício: 15 variações anuais)"
     elif part1 or part2:
-        verdict = "confirmada em parte: " + ("instabilidade maior em petróleo, sem relação clara "
-                                             "com o Brent" if part1 else
-                                             "acompanha o Brent, mas não é o setor mais instável")
+        verdict = "confirmada em parte: " + (
+            "instabilidade maior em petróleo, sem relação clara com o Brent"
+            if part1
+            else "acompanha o Brent, mas não é o setor mais instável"
+        )
     else:
         verdict = "rejeitada"
     return verdict, vol_rows, corr_rows
 
 
 def figure(series: pd.DataFrame, prices: pd.DataFrame, names: dict) -> None:
-    colors = {"petroleo": "#1f4e79", "mineracao": "#b5651d", "servicos_tecnicos": "#3a7d44",
-              "publico": "#7f7f7f"}
+    colors = {
+        "petroleo": "#1f4e79",
+        "mineracao": "#b5651d",
+        "servicos_tecnicos": "#3a7d44",
+        "publico": "#7f7f7f",
+    }
     fig, (top, mid, bottom) = plt.subplots(3, 1, figsize=(8, 9), sharex=True)
     for s, color in colors.items():
         sub = series[series["sector"] == s]
@@ -177,15 +209,20 @@ def figure(series: pd.DataFrame, prices: pd.DataFrame, names: dict) -> None:
     years = series["year"].unique()
     p = prices.reindex(years)
     bottom.plot(years, p["brent"], color="#1f4e79", marker="s", label="Brent (US$/barril)")
-    bottom.plot(years, p["iron_ore"], color="#b5651d", marker="s",
-                label="Minério de ferro (US$/t)")
+    bottom.plot(years, p["iron_ore"], color="#b5651d", marker="s", label="Minério de ferro (US$/t)")
     bottom.set_ylabel("preço médio anual")
     bottom.legend(frameon=False, fontsize=8)
     for ax in (top, mid, bottom):
         ax.grid(axis="y", alpha=0.3)
         ax.spines[["top", "right"]].set_visible(False)
-    fig.text(0.01, 0.005, "Fonte: RAIS/MTE (microdados públicos), IPCA/IBGE, Banco Mundial (Pink "
-             "Sheet). Mesmas regras de qualidade em todos os anos.", fontsize=7, color="#555")
+    fig.text(
+        0.01,
+        0.005,
+        "Fonte: RAIS/MTE (microdados públicos), IPCA/IBGE, Banco Mundial (Pink "
+        "Sheet). Mesmas regras de qualidade em todos os anos.",
+        fontsize=7,
+        color="#555",
+    )
     fig.tight_layout(rect=(0, 0.02, 1, 1))
     FIGURES.mkdir(parents=True, exist_ok=True)
     fig.savefig(FIGURES / "serie.svg")
@@ -205,59 +242,70 @@ def main(first: int, last: int) -> None:
         funnel.append([str(year), fmt(len(base))])
         for sector, group in base.groupby("sector"):
             mid = group.loc[group["band"] == "3-7", "pay_mean"]
-            rows.append({"year": year, "sector": sector, "n": len(group),
-                         "median_real": group["pay_mean"].median() * factor,
-                         "median_real_3_7": mid.median() * factor if len(mid) >= 30 else np.nan,
-                         "n_3_7": len(mid)})
+            rows.append(
+                {
+                    "year": year,
+                    "sector": sector,
+                    "n": len(group),
+                    "median_real": group["pay_mean"].median() * factor,
+                    "median_real_3_7": mid.median() * factor if len(mid) >= 30 else np.nan,
+                    "n_3_7": len(mid),
+                }
+            )
     series = pd.DataFrame(rows)
     RESULTS.mkdir(exist_ok=True)
     series.round(2).to_csv(RESULTS / "e3_serie.csv", index=False)
     verdict, vol_rows, corr_rows = h3(series, prices)
+    save_verdict("H3", verdict)
     figure(series, prices, names)
 
     counts = series.pivot(index="year", columns="sector", values="n").fillna(0).astype(int)
     real = series.pivot(index="year", columns="sector", values="median_real")
     order = [s for s in names if s in counts.columns]
     count_rows = [[str(y), *(fmt(int(counts.loc[y, s])) for s in order)] for y in counts.index]
-    real_rows = [[str(y), *(money_k(real.loc[y, s]) if pd.notna(real.loc[y, s]) else "—"
-                            for s in order)] for y in real.index]
+    real_rows = [
+        [str(y), *(money_k(real.loc[y, s]) if pd.notna(real.loc[y, s]) else "—" for s in order)]
+        for y in real.index
+    ]
     label = {s: names[s] for s in names} | {"brent": "Brent", "iron_ore": "minério de ferro"}
     corr_rows = [[label[a], label[b], *rest] for a, b, *rest in corr_rows]
     vol_rows = [[label[a], v] for a, v in vol_rows]
 
-    text = "\n".join([
-        f"# E3 — série de {first} a {last}: emprego, remuneração real e ciclo (H3)",
-        "",
-        f"Gerado por `uv run python -m salarios.series_report {first} {last}`. Mesmas regras da E1 em",
-        "todos os anos, com o salário mínimo de cada ano. Valores reais em reais de "
-        f"{last}, pela média anual do IPCA.",
-        "",
-        "## H3: petróleo é o setor mais instável e acompanha o Brent",
-        f"**Veredito: {verdict}.**",
-        "",
-        "Instabilidade: desvio padrão da variação anual do logaritmo dos vínculos.",
-        "",
-        md_table(["setor", "instabilidade"], vol_rows),
-        "",
-        "Correlação entre a variação anual dos vínculos e a do preço (defasagem em anos: o preço do",
-        "ano anterior contra o emprego do ano).",
-        "",
-        md_table(["setor", "preço", "defasagem", "anos", "r", "intervalo de 95%"], corr_rows),
-        "",
-        "## Vínculos por setor e ano",
-        md_table(["ano", *(names[s] for s in order)], count_rows),
-        "",
-        f"## Mediana real da remuneração, todas as faixas (R$ de {last})",
-        "A mediana de todas as faixas mistura a mudança de salário com a mudança de idade do setor.",
-        "",
-        md_table(["ano", *(names[s] for s in order)], real_rows),
-        "",
-        "## Vínculos na base final por ano",
-        md_table(["ano", "vínculos"], funnel),
-        "",
-        "![Série](figuras/serie.svg)",
-        "",
-    ])
+    text = "\n".join(
+        [
+            f"# E3 — série de {first} a {last}: emprego, remuneração real e ciclo (H3)",
+            "",
+            f"Gerado por `uv run python -m salarios.series_report {first} {last}`. Mesmas regras da E1 em",
+            "todos os anos, com o salário mínimo de cada ano. Valores reais em reais de "
+            f"{last}, pela média anual do IPCA.",
+            "",
+            "## H3: petróleo é o setor mais instável e acompanha o Brent",
+            f"**Veredito: {verdict}.**",
+            "",
+            "Instabilidade: desvio padrão da variação anual do logaritmo dos vínculos.",
+            "",
+            md_table(["setor", "instabilidade"], vol_rows),
+            "",
+            "Correlação entre a variação anual dos vínculos e a do preço (defasagem em anos: o preço do",
+            "ano anterior contra o emprego do ano).",
+            "",
+            md_table(["setor", "preço", "defasagem", "anos", "r", "intervalo de 95%"], corr_rows),
+            "",
+            "## Vínculos por setor e ano",
+            md_table(["ano", *(names[s] for s in order)], count_rows),
+            "",
+            f"## Mediana real da remuneração, todas as faixas (R$ de {last})",
+            "A mediana de todas as faixas mistura a mudança de salário com a mudança de idade do setor.",
+            "",
+            md_table(["ano", *(names[s] for s in order)], real_rows),
+            "",
+            "## Vínculos na base final por ano",
+            md_table(["ano", "vínculos"], funnel),
+            "",
+            "![Série](figuras/serie.svg)",
+            "",
+        ]
+    )
     (DOCS / "e3_serie.md").write_text(text, encoding="utf-8", newline="\n")
     print(text)
 

@@ -14,7 +14,7 @@ import sys
 import numpy as np
 import pandas as pd
 
-from salarios.analyze import RESULTS, SEED, describe, money_k, ordered_verdict
+from salarios.analyze import RESULTS, SEED, describe, money_k, ordered_verdict, save_verdict
 from salarios.prepare import DOCS, apply_filters, career_band, fmt, load, load_config, md_table
 
 OCCUPATIONS = {
@@ -50,8 +50,15 @@ def test(base: pd.DataFrame, codes: list[str], band: str, minimum: int, rng) -> 
             return f"sem amostra ({OCCUPATIONS[code]}: {len(values)})", []
         cells[code] = describe(values, rng)
     verdict, pairs = ordered_verdict({c: (cells[c].lo, cells[c].hi) for c in codes}, codes)
-    rows = [[OCCUPATIONS[c], fmt(cells[c].n), money_k(cells[c].p50),
-             f"{money_k(cells[c].lo)}–{money_k(cells[c].hi)}"] for c in codes]
+    rows = [
+        [
+            OCCUPATIONS[c],
+            fmt(cells[c].n),
+            money_k(cells[c].p50),
+            f"{money_k(cells[c].lo)}–{money_k(cells[c].hi)}",
+        ]
+        for c in codes
+    ]
     return verdict, rows
 
 
@@ -63,6 +70,8 @@ def main(year: str) -> None:
 
     h4a, rows_a = test(base, *H4A, minimum, rng)
     h4b, rows_b = test(base, *H4B, minimum, rng)
+    save_verdict("H4a", h4a)
+    save_verdict("H4b", h4b)
 
     table, records = [], []
     for code, name in OCCUPATIONS.items():
@@ -74,9 +83,19 @@ def main(year: str) -> None:
                 continue
             c = describe(values, rng)
             row.append(f"{money_k(c.p50)} ({money_k(c.lo)}–{money_k(c.hi)}) · n={fmt(c.n)}")
-            records.append({"cbo": code, "ocupacao": name, "faixa": band, "n": c.n,
-                            "p25": round(c.p25, 2), "p50": round(c.p50, 2), "p75": round(c.p75, 2),
-                            "ic95_inf": round(c.lo, 2), "ic95_sup": round(c.hi, 2)})
+            records.append(
+                {
+                    "cbo": code,
+                    "ocupacao": name,
+                    "faixa": band,
+                    "n": c.n,
+                    "p25": round(c.p25, 2),
+                    "p50": round(c.p50, 2),
+                    "p75": round(c.p75, 2),
+                    "ic95_inf": round(c.lo, 2),
+                    "ic95_sup": round(c.hi, 2),
+                }
+            )
         table.append(row)
     RESULTS.mkdir(exist_ok=True)
     pd.DataFrame(records).to_csv(RESULTS / f"e4_ocupacoes_{year}.csv", index=False)
@@ -88,56 +107,68 @@ def main(year: str) -> None:
         return f"{money_k(abs(a - b))} ({abs(a / b - 1):.0%})".replace(".", ",")
 
     comparisons = [
-        ["Mineração − serviços de geologia e engenharia (geólogos, 3-7)",
-         gap(cells[("mineracao", "3-7")], cells[("servicos_tecnicos", "3-7")])],
-        ["Geotecnia − ambiental (engenheiros, 3-7)",
-         gap(med[("214230", "3-7")], med[("214005", "3-7")])],
-        ["Mineração − serviços de geologia e engenharia (geólogos, 12+)",
-         gap(cells[("mineracao", "12+")], cells[("servicos_tecnicos", "12+")])],
-        ["Geotecnia − ferrovias (engenheiros, 12+)",
-         gap(med[("214230", "12+")], med[("214225", "12+")])],
-        ["Geotecnia − rodovias (engenheiros, 12+)",
-         gap(med[("214230", "12+")], med[("214255", "12+")])],
+        [
+            "Mineração − serviços de geologia e engenharia (geólogos, 3-7)",
+            gap(cells[("mineracao", "3-7")], cells[("servicos_tecnicos", "3-7")]),
+        ],
+        [
+            "Geotecnia − ambiental (engenheiros, 3-7)",
+            gap(med[("214230", "3-7")], med[("214005", "3-7")]),
+        ],
+        [
+            "Mineração − serviços de geologia e engenharia (geólogos, 12+)",
+            gap(cells[("mineracao", "12+")], cells[("servicos_tecnicos", "12+")]),
+        ],
+        [
+            "Geotecnia − ferrovias (engenheiros, 12+)",
+            gap(med[("214230", "12+")], med[("214225", "12+")]),
+        ],
+        [
+            "Geotecnia − rodovias (engenheiros, 12+)",
+            gap(med[("214230", "12+")], med[("214255", "12+")]),
+        ],
     ]
 
     head = ["ocupação", "n", "mediana", "intervalo de 95%"]
-    text = "\n".join([
-        f"# E4 — subárea e especialidade, RAIS {year}",
-        "",
-        f"Gerado por `uv run python -m salarios.subareas {year}`. Mesmas regras de qualidade da E1",
-        "aplicadas a cada ocupação; o setor do empregador não entra aqui. Testes da emenda 3 de",
-        "`docs/hipoteses.md`.",
-        "",
-        "## H4a: geotecnia > ambiental, faixa de 3 a 7 anos",
-        f"**Veredito: {h4a}.**",
-        "",
-        md_table(head, rows_a) if rows_a else "",
-        "",
-        "## H4b: geotecnia > ferrovias e > rodovias, faixa de 12 anos ou mais",
-        f"**Veredito: {h4b}.**",
-        "",
-        md_table(head, rows_b) if rows_b else "",
-        "",
-        "## A subárea pesa tanto quanto o setor?",
-        "Leitura sem teste: o tamanho da diferença entre especialidades, ao lado da diferença entre",
-        "dois setores vizinhos na H1.",
-        "",
-        md_table(["diferença entre medianas", "valor"], comparisons),
-        "",
-        "## Todas as ocupações por faixa",
-        "Mediana (intervalo de 95%) e vínculos. Em branco: menos de 30 vínculos.",
-        "",
-        md_table(["ocupação", *bands], table),
-        "",
-        "## Limites",
-        "- Barragens de rejeito não têm CBO própria. O engenheiro de geotecnia de uma mineradora e o de",
-        "  uma empresa de fundações caem no mesmo código.",
-        "- A CBO é a declarada pelo empregador. Geólogos registrados como engenheiro aparecem aqui como",
-        "  engenheiros, e o contrário também.",
-        "- A base de vagas tem 154 vagas de geociências e só 4 com salário: função (campo,",
-        "  modelagem, dados, regulatório) não tem evidência salarial neste estudo.",
-        "",
-    ])
+    text = "\n".join(
+        [
+            f"# E4 — subárea e especialidade, RAIS {year}",
+            "",
+            f"Gerado por `uv run python -m salarios.subareas {year}`. Mesmas regras de qualidade da E1",
+            "aplicadas a cada ocupação; o setor do empregador não entra aqui. Testes da emenda 3 de",
+            "`docs/hipoteses.md`.",
+            "",
+            "## H4a: geotecnia > ambiental, faixa de 3 a 7 anos",
+            f"**Veredito: {h4a}.**",
+            "",
+            md_table(head, rows_a) if rows_a else "",
+            "",
+            "## H4b: geotecnia > ferrovias e > rodovias, faixa de 12 anos ou mais",
+            f"**Veredito: {h4b}.**",
+            "",
+            md_table(head, rows_b) if rows_b else "",
+            "",
+            "## A subárea pesa tanto quanto o setor?",
+            "Leitura sem teste: o tamanho da diferença entre especialidades, ao lado da diferença entre",
+            "dois setores vizinhos na H1.",
+            "",
+            md_table(["diferença entre medianas", "valor"], comparisons),
+            "",
+            "## Todas as ocupações por faixa",
+            "Mediana (intervalo de 95%) e vínculos. Em branco: menos de 30 vínculos.",
+            "",
+            md_table(["ocupação", *bands], table),
+            "",
+            "## Limites",
+            "- Barragens de rejeito não têm CBO própria. O engenheiro de geotecnia de uma mineradora e o de",
+            "  uma empresa de fundações caem no mesmo código.",
+            "- A CBO é a declarada pelo empregador. Geólogos registrados como engenheiro aparecem aqui como",
+            "  engenheiros, e o contrário também.",
+            "- A base de vagas tem 154 vagas de geociências e só 4 com salário: função (campo,",
+            "  modelagem, dados, regulatório) não tem evidência salarial neste estudo.",
+            "",
+        ]
+    )
     (DOCS / f"e4_{year}.md").write_text(text, encoding="utf-8", newline="\n")
     print(text)
 

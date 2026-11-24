@@ -32,8 +32,11 @@ def downloader(years: list[str], ready: queue.Queue) -> None:
 
 
 def main(first: int, last: int) -> None:
-    years = [str(y) for y in range(last, first - 1, -1)
-             if not (extract.INTERIM / f"rais_{y}_recorte.csv").exists()]
+    years = [
+        str(y)
+        for y in range(last, first - 1, -1)
+        if not (extract.INTERIM / f"rais_{y}_recorte.csv").exists()
+    ]
     # No máximo um ano baixado à frente do que está sendo extraído.
     ready: queue.Queue = queue.Queue(maxsize=1)
     threading.Thread(target=downloader, args=(years, ready), daemon=True).start()
