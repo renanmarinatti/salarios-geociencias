@@ -24,7 +24,7 @@ BASE = "/pdet/microdados/RAIS"
 ENCODING = "latin-1"
 LAYOUT_DIR = f"{BASE}/Layouts/vínculos"
 LAYOUT_FILE = "RAIS_vinculos_layout2020.xls"
-CONNECTIONS = 4
+CONNECTIONS = 8
 
 ROOT = Path(__file__).resolve().parents[2]
 RAW = ROOT / "data" / "raw"
@@ -116,8 +116,8 @@ def main(year: str, with_establishments: bool = True) -> None:
     jobs.append((LAYOUT_DIR, LAYOUT_FILE, layout_size, RAW / "layouts" / LAYOUT_FILE))
     ftp.quit()
 
-    # O servidor limita a velocidade por conexão. Quatro conexões, uma por arquivo, encurtam o
-    # download sem pesar demais num servidor público.
+    # O servidor limita a velocidade por conexão (cerca de 1 MB/s). Oito conexões, uma por arquivo,
+    # encurtam o download sem pesar demais num servidor público.
     with ThreadPoolExecutor(max_workers=CONNECTIONS) as pool:
         for directory, name, size, target in pool.map(fetch, jobs):
             key = target.relative_to(RAW).as_posix()
