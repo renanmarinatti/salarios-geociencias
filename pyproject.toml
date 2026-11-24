@@ -40,3 +40,5 @@ testpaths = ["tests"]
 # O texto dos relatórios em Markdown fica mais legível sem quebrar frases no meio.
 "src/salarios/analyze.py" = ["E501"]
 "src/salarios/series_report.py" = ["E501"]
+"src/salarios/subareas.py" = ["E501"]
+"src/salarios/extras.py" = ["E501"]
