@@ -31,7 +31,12 @@ CONFIG = ROOT / "config" / "recorte.yaml"
 # Anos antigos usam ponto e vírgula; o separador é detectado no cabeçalho.
 ENCODING = "latin-1"
 SEP = ";"  # separador da saída
-CBO_PREFIX = "CBO 2002 Ocupação"
+
+
+def is_cbo_column(name: str) -> bool:
+    """A coluna da CBO 2002 muda de nome: "CBO Ocupação 2002" até 2017, "CBO 2002 Ocupação - Código"
+    a partir de 2018."""
+    return name.startswith("CBO") and "2002" in name
 
 
 class LineFilter(Py7zIO):
@@ -61,7 +66,7 @@ class LineFilter(Py7zIO):
             reader = csv.reader([line], delimiter=self.delimiter)
             self.header = [name.strip() for name in next(reader)]
             self.cbo_index = next(i for i, name in enumerate(self.header)
-                                  if name.startswith(CBO_PREFIX))
+                                  if is_cbo_column(name))
             if not self.header_out:
                 self.header_out.append(self.header)
             elif self.header_out[0] != self.header:
@@ -115,7 +120,8 @@ class FilterFactory(WriterFactory):
 
 def main(year: str) -> None:
     families = tuple(yaml.safe_load(CONFIG.read_text(encoding="utf-8"))["cbo_familias"])
-    archives = sorted((RAW / year).glob("RAIS_VINC_PUB_*.7z"))
+    # De 2018 em diante, um arquivo por região (RAIS_VINC_PUB_SP.7z); antes, um por UF (SP2010.7z).
+    archives = sorted(a for a in (RAW / year).glob("*.7z") if "ESTAB" not in a.name.upper())
     if not archives:
         raise SystemExit(f"nenhum arquivo de vínculos em {RAW / year}")
     INTERIM.mkdir(parents=True, exist_ok=True)

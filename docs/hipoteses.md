@@ -52,3 +52,26 @@ geotecnia (214230) e de engenheiro ambiental (214005). São engenheiros, não ge
 isso.
 
 A regra de decisão não muda.
+
+## Emenda 2 — 24/11/2026, antes da E2 e de qualquer remuneração por setor
+Motivo: as contagens da E1 mostraram que a faixa de 0 a 3 anos tem 12 vínculos em petróleo e 10 em
+mineração. A H2, como foi escrita, compara com essa faixa e não pode ser testada. A H3 ainda não tinha
+medida definida. Nenhuma remuneração por setor tinha sido calculada; a série histórica de 2010 a 2024
+ainda estava sendo baixada.
+
+**H2, forma testável:** a razão entre a mediana da faixa de 12 anos ou mais e a da faixa de 3 a 7
+anos é maior em petróleo que em mineração e em serviços de geologia e engenharia. O intervalo de
+confiança de cada razão sai do mesmo bootstrap das medianas (as duas faixas reamostradas de forma
+independente). A H2 se confirma se o intervalo de petróleo ficar acima dos dois outros sem sobrepor,
+se rejeita se ficar abaixo de algum sem sobrepor, e empata nos demais casos.
+
+**H3, medida:** com a RAIS de 2010 a 2025 e as mesmas regras da E1, conta-se o número de vínculos de
+cada setor em cada ano. A **instabilidade** de um setor é o desvio padrão da variação anual do
+logaritmo dessa contagem. A H3 tem duas partes, e se confirma só se as duas valerem:
+1. petróleo tem a maior instabilidade entre petróleo, mineração e serviços de geologia e engenharia;
+2. a variação anual dos vínculos de petróleo acompanha a do Brent: a correlação de Pearson entre a
+   variação do logaritmo dos vínculos e a do logaritmo do preço médio anual do Brent, no mesmo ano
+   ou com um ano de defasagem (o maior dos dois), é positiva e com intervalo de 95% acima de zero.
+
+Como são só 15 variações anuais, o resultado da H3 é tratado como indício, não como prova, e o
+relatório diz isso. Para mineração, a mesma conta é feita com o minério de ferro, como comparação.

@@ -54,3 +54,18 @@ def test_code_inside_another_field_does_not_pass():
     rows, counts, _ = run([data])
     assert rows == []
     assert counts[("teste.7z/arq.txt", "linhas")] == 1
+
+
+def test_old_layout_semicolon_and_cbo_name():
+    header = "Idade;CBO Ocupação 2002;Vl Remun Média Nom\n"
+    rows = "30;213405;0000012000,50\n25;411010;0000002500,00\n"
+    out = io.StringIO()
+    writer = csv.writer(out, delimiter=";", lineterminator="\n")
+    counts: Counter = Counter()
+    head: list[list[str]] = []
+    f = LineFilter("SP2010.7z/SP2010.txt", ("2134",), writer, counts, head)
+    f.write((header + rows).encode("latin-1"))
+    f.close()
+    kept = list(csv.reader(io.StringIO(out.getvalue()), delimiter=";"))
+    assert [r[1] for r in kept] == ["213405"]
+    assert kept[0][2] == "0000012000,50"
