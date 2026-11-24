@@ -75,3 +75,21 @@ logaritmo dessa contagem. A H3 tem duas partes, e se confirma só se as duas val
 
 Como são só 15 variações anuais, o resultado da H3 é tratado como indício, não como prova, e o
 relatório diz isso. Para mineração, a mesma conta é feita com o minério de ferro, como comparação.
+
+## Emenda 3 — 24/11/2026, antes de calcular a remuneração dos engenheiros
+Motivo: a E4 previa medir função e subárea com vagas que publicam salário. A base de vagas (ADR 018
+do portfólio) tem 154 vagas de geociências e só 4 citam valor, o que não sustenta nenhum teste. A
+RAIS separa algumas especialidades de engenharia pela CBO, e as contagens (sem remuneração) mostram
+quais têm amostra: na faixa de 3 a 7 anos, geotecnia (214230) tem 105 vínculos, ambiental (214005)
+408, rodovias (214255) 145 e ferrovias (214225) só 4; na faixa de 12 anos ou mais, ferrovias tem 135.
+
+A H4 vira dois testes na RAIS, com as mesmas regras de qualidade da E1 (sem o filtro de CBO), o mesmo
+bootstrap e a mesma regra de empate:
+- **H4a.** Na faixa de 3 a 7 anos, engenheiro civil de geotecnia > engenheiro ambiental.
+- **H4b.** Na faixa de 12 anos ou mais, engenheiro civil de geotecnia > de ferrovias e > de rodovias.
+  A faixa de 3 a 7 anos fica como leitura descritiva, sem ferrovias.
+
+A parte geral da H4 ("a subárea pesa tanto quanto o setor") é lida sem teste formal: compara-se a
+diferença entre as especialidades com a diferença entre mineração e serviços de geologia e
+engenharia na mesma faixa. Barragens de rejeito não têm CBO própria, e a RAIS não as separa; isso
+fica declarado como limite.
