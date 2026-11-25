@@ -89,6 +89,28 @@ como hipótese; é descritiva. Em branco: menos de 30 vínculos.
 | 2024 | 15,2 mil (n=76) | 12,5 mil (n=112) | 9,9 mil (n=171) |
 | 2025 | 14,9 mil (n=51) | 13,2 mil (n=115) | 10,4 mil (n=148) |
 
+Quem está nessa faixa em petróleo, por tipo de empresa (economia mista é a Petrobras),
+com a mediana real em R$ de 2025:
+
+| ano | economia mista | mediana na economia mista | mediana nas demais |
+|---|---:|---:|---:|
+| 2010 | 171 de 256 | 21,9 mil | 16,3 mil |
+| 2011 | 173 de 289 | 24,6 mil | 15,2 mil |
+| 2012 | 230 de 366 | 26,3 mil | 15,6 mil |
+| 2013 | 289 de 404 | 27,4 mil | 15,8 mil |
+| 2014 | 289 de 414 | 26,7 mil | 15,2 mil |
+| 2015 | 242 de 332 | 26,3 mil | 14,5 mil |
+| 2016 | 149 de 186 | 25,3 mil | 13,6 mil |
+| 2017 | 99 de 124 | 24,9 mil | — |
+| 2018 | 59 de 78 | 24,2 mil | — |
+| 2019 | 29 de 49 | — | — |
+| 2020 | 17 de 46 | — | — |
+| 2021 | 8 de 31 | — | — |
+| 2022 | 5 de 54 | — | 11,1 mil |
+| 2023 | 6 de 50 | — | 12,6 mil |
+| 2024 | 32 de 76 | 16,7 mil | 12,4 mil |
+| 2025 | 18 de 51 | — | 14,4 mil |
+
 ## Vínculos na base final por ano
 | ano | vínculos |
 |---|---:|

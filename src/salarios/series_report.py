@@ -240,11 +240,26 @@ def main(first: int, last: int) -> None:
     names = sectors["nomes"]
     ipca = ipca_annual()
     prices = commodities()
-    rows, funnel = [], []
+    rows, funnel, mixed = [], [], []
     for year in range(first, last + 1):
         base = prepare_year(load_year(year), year, rules, sectors)
         factor = ipca[last] / ipca[year]
         funnel.append([str(year), fmt(len(base))])
+        # Composição da faixa de 3 a 7 anos em petróleo: economia mista (2038) é a Petrobras.
+        oil = base[(base["sector"] == "petroleo") & (base["band"] == "3-7")]
+        is_mixed = oil["legal_nature"] == "2038"
+        mixed.append(
+            [
+                str(year),
+                f"{fmt(int(is_mixed.sum()))} de {fmt(len(oil))}",
+                money_k(oil.loc[is_mixed, "pay_mean"].median() * factor)
+                if is_mixed.sum() >= 30
+                else "—",
+                money_k(oil.loc[~is_mixed, "pay_mean"].median() * factor)
+                if (~is_mixed).sum() >= 30
+                else "—",
+            ]
+        )
         for sector, group in base.groupby("sector"):
             mid = group.loc[group["band"] == "3-7", "pay_mean"]
             rows.append(
@@ -323,6 +338,13 @@ def main(first: int, last: int) -> None:
             "como hipótese; é descritiva. Em branco: menos de 30 vínculos.",
             "",
             md_table(["ano", *(names[s] for s in H3_SECTORS)], early_rows),
+            "",
+            "Quem está nessa faixa em petróleo, por tipo de empresa (economia mista é a Petrobras),",
+            f"com a mediana real em R$ de {last}:",
+            "",
+            md_table(
+                ["ano", "economia mista", "mediana na economia mista", "mediana nas demais"], mixed
+            ),
             "",
             "## Vínculos na base final por ano",
             md_table(["ano", "vínculos"], funnel),

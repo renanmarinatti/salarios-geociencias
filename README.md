@@ -15,11 +15,17 @@ Geólogos e geofísicos com carteira assinada ou estatutários, RAIS 2025, depoi
 |---|---|
 | **H1.** Na faixa de 3 a 7 anos de carreira, petróleo > mineração > serviços de geologia e engenharia | **Confirmada:** R$ 14,9 mil, 13,2 mil e 10,4 mil, sem sobreposição dos intervalos de 95% |
 | **H2.** O salário cresce mais com a carreira em petróleo | **Confirmada:** a mediana de 12+ anos é 2,26 vezes a de 3 a 7 anos em petróleo, contra 1,34 e 1,29 |
-| **H3.** Petróleo é o setor mais instável e acompanha o Brent | H3_VEREDITO |
+| **H3.** Petróleo é o setor mais instável e acompanha o Brent | **Não confirmada:** o emprego em petróleo acompanha o Brent com um ano de defasagem (r = 0,63), mas o setor mais instável é serviços de geologia e engenharia |
 | **H4a.** Engenheiro de geotecnia > engenheiro ambiental (3 a 7 anos) | **Confirmada:** R$ 11,6 mil contra 7,1 mil |
 | **H4b.** Geotecnia > ferrovias e rodovias (12+ anos) | **Em parte:** empata com ferrovias, supera rodovias |
 
 ![Curvas de carreira por setor](docs/figuras/curvas_2025.png)
+
+**Um achado fora das hipóteses:** de 2013 a 2017, quem tinha de 3 a 7 anos de carreira em petróleo
+ganhava cerca de R$ 25 mil por mês, em reais de 2025, quase o dobro de mineração. Em 2021 e 2022 a
+mediana caiu para R$ 12 a 14 mil. A causa é a Petrobras ter quase parado de contratar: ela tinha 289
+dos 414 vínculos dessa faixa em 2014 e 5 de 54 em 2022. Para quem está começando, a vantagem de
+petróleo hoje é pequena ([relatório, seção 5](docs/relatorio.md)).
 
 **Leia o [relatório](docs/relatorio.md).** Cada etapa tem a sua tabela completa em `docs/`.
 

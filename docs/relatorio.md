@@ -62,7 +62,40 @@ um par empata e nenhum inverte.
 Tabelas completas, quartis e sensibilidade em `docs/e2_2025.md`.
 
 ## 5. Risco e ciclo (H3)
-H3_SECAO
+Com a RAIS de 2010 a 2025, sob as mesmas regras e o salário mínimo de cada ano, valores corrigidos
+pelo IPCA (tabelas em `docs/e3_serie.md`).
+
+**H3 não confirmada como registrada.** A emenda 2 exigia duas partes:
+1. *Petróleo é o setor mais instável:* **não.** O desvio padrão da variação anual do logaritmo dos
+   vínculos é 0,102 em petróleo, 0,080 em mineração e **0,161 em serviços de geologia e engenharia**,
+   que perdeu quase metade dos vínculos de 2014 a 2016 (718 para 384) e mais que dobrou de 2018 a 2023.
+2. *O emprego em petróleo acompanha o Brent:* **sim, com um ano de defasagem.** A correlação entre a
+   variação dos vínculos e a variação do Brent do ano anterior é 0,63 (intervalo de 95%: 0,17 a 0,86);
+   no mesmo ano, é zero. Com 15 variações anuais, é indício, não prova.
+
+Para comparação, o emprego em mineração acompanha o minério de ferro do ano anterior ainda mais de
+perto (r = 0,70; 0,29 a 0,89).
+
+**O ajuste foi no emprego, não no salário.** Petróleo perdeu 36% dos vínculos de 2014 a 2018 (2.372
+para 1.513), mas a mediana real do setor ficou entre R$ 29 mil e 34 mil em todos os anos.
+
+**Leitura sem teste: o começo de carreira em petróleo mudou.** Na faixa de 3 a 7 anos, a mediana real
+de petróleo ficou entre R$ 24 mil e 26 mil de 2012 a 2017. Em 2021 e 2022 caiu para R$ 12 mil a
+14 mil, e em 2025 está em R$ 14,9 mil. Mineração ficou estável, entre R$ 12 mil e 14 mil.
+
+A causa é de composição, e os dados mostram isso: a Petrobras (economia mista) tinha 289 dos 414
+vínculos dessa faixa em 2014, e 5 de 54 em 2022. Quem tem de 3 a 7 anos de carreira em petróleo hoje
+trabalha sobretudo em outras empresas do setor. Em reais de 2025, a Petrobras pagava R$ 25 mil a
+27 mil a essa faixa de 2011 a 2018, contra R$ 14 mil a 16 mil nas demais empresas do setor. Em 2024,
+a única vez recente com 30 vínculos ou mais na empresa, a mediana dela foi de R$ 16,7 mil. Sumiu a
+entrada na Petrobras, e o salário de entrada dela também perdeu valor real.
+
+**Duas quebras na série:** em 2019 o setor público cai para 562 vínculos e volta a cerca de 1.000 em
+2020, provavelmente pela transição da declaração para o eSocial; e em 2017 água e saneamento cai
+pela metade e infraestrutura sobe, sem razão econômica aparente. Nenhuma das duas toca os setores da
+H3.
+
+![Série](figuras/serie.png)
 
 ## 6. Subárea e especialidade (H4)
 A atividade do empregador não separa geotecnia de ambiental, e a base de vagas tem só 4 salários em
@@ -114,4 +147,6 @@ Tabelas em `docs/e6_2025.md`.
 2. A grande distância aparece entre os mais experientes, e é sobretudo a Petrobras.
 3. A especialidade pesa tanto quanto o setor: geotecnia contra ambiental separa mais que mineração
    contra serviços.
-4. H3_CONCLUSAO
+4. Petróleo protege o salário e ajusta o emprego: quando o Brent cai, as vagas somem no ano seguinte.
+   Para quem está começando, o prêmio que o setor pagava até 2017 não existe mais.
+5. O setor mais instável é o de serviços, não o de petróleo: consultoria cresce e encolhe mais rápido.
