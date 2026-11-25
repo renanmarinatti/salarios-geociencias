@@ -96,3 +96,18 @@ uma pessoa de 28 anos recém-formada no doutorado cai na faixa de 3 a 7.
   com uma década de pouca contratação de geólogos na Petrobras, mas isso é leitura, não teste.
 - Infraestrutura, água e saneamento e academia só passam de 30 na faixa de 12 anos ou mais.
 - A faixa de 0 a 3 anos tem 75 vínculos no total; não sustenta comparação por setor.
+
+## E3 — série de 2010 a 2025 (24/11)
+`uv run python -m salarios.series 2010 2024` baixa, filtra e apaga cada ano; os hashes ficam no
+manifesto. Achados de formato:
+- **Até 2017, um arquivo por UF** (`SP2017.7z`), separado por ponto e vírgula, com vírgula decimal e
+  zeros à esquerda (`0000012000,50`). De 2018 em diante, um por região e separado por vírgula.
+- **Os nomes das colunas mudam** ("CBO Ocupação 2002" até 2017, "CBO 2002 Ocupação - Código" depois);
+  `series_report.FIELDS` lista os nomes de cada campo.
+- **Até 2017 o arquivo de estabelecimentos se chama `ESTB<ano>.7z`**, e não tem vínculos; o coletor o
+  ignora.
+- **Quebras:** em 2019 o setor público cai para 562 vínculos e volta a cerca de 1.000 em 2020,
+  provavelmente pela transição para o eSocial; em 2017 água e saneamento cai à metade e infraestrutura
+  sobe. Nenhuma toca os setores da H3.
+- **Externos:** IPCA (SIDRA, tabela 1737, média anual do número-índice) e preços anuais do Banco
+  Mundial (Pink Sheet, Brent e minério de ferro), por `uv run python -m salarios.externos`.
