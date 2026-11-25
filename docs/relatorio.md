@@ -85,8 +85,9 @@ de petróleo ficou entre R$ 24 mil e 26 mil de 2012 a 2017. Em 2021 e 2022 caiu 
 
 A causa é de composição, e os dados mostram isso: a Petrobras (economia mista) tinha 289 dos 414
 vínculos dessa faixa em 2014, e 5 de 54 em 2022. Quem tem de 3 a 7 anos de carreira em petróleo hoje
-trabalha sobretudo em outras empresas do setor. Em reais de 2025, a Petrobras pagava R$ 25 mil a
-27 mil a essa faixa de 2011 a 2018, contra R$ 14 mil a 16 mil nas demais empresas do setor. Em 2024,
+trabalha sobretudo em outras empresas do setor. Em reais de 2025, a Petrobras pagava R$ 24 mil a
+27 mil a essa faixa de 2011 a 2018; as demais empresas do setor, R$ 13,6 mil a 16,3 mil de 2010 a
+2016 (depois disso, com menos de 30 vínculos até 2022). Em 2024,
 a única vez recente com 30 vínculos ou mais na empresa, a mediana dela foi de R$ 16,7 mil. Sumiu a
 entrada na Petrobras, e o salário de entrada dela também perdeu valor real.
 
