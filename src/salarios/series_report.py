@@ -180,10 +180,15 @@ def h3(series: pd.DataFrame, prices: pd.DataFrame) -> tuple[str, list[list[str]]
     if part1 and part2:
         verdict = "confirmada (como indício: 15 variações anuais)"
     elif part1 or part2:
-        verdict = "confirmada em parte: " + (
-            "instabilidade maior em petróleo, sem relação clara com o Brent"
-            if part1
-            else "acompanha o Brent, mas não é o setor mais instável"
+        # A emenda 2 exige as duas partes; com uma só, a hipótese não se confirma.
+        verdict = (
+            "não confirmada: só uma das duas partes vale ("
+            + (
+                "petróleo é o mais instável, mas não acompanha o Brent"
+                if part1
+                else "petróleo acompanha o Brent com um ano de defasagem, mas não é o setor mais instável"
+            )
+            + ")"
         )
     else:
         verdict = "rejeitada"
@@ -267,6 +272,20 @@ def main(first: int, last: int) -> None:
         [str(y), *(money_k(real.loc[y, s]) if pd.notna(real.loc[y, s]) else "—" for s in order)]
         for y in real.index
     ]
+    early = series.pivot(index="year", columns="sector", values="median_real_3_7")
+    early_n = series.pivot(index="year", columns="sector", values="n_3_7").fillna(0).astype(int)
+    early_rows = [
+        [
+            str(y),
+            *(
+                f"{money_k(early.loc[y, s])} (n={fmt(int(early_n.loc[y, s]))})"
+                if pd.notna(early.loc[y, s])
+                else f"— (n={fmt(int(early_n.loc[y, s]))})"
+                for s in H3_SECTORS
+            ),
+        ]
+        for y in early.index
+    ]
     label = {s: names[s] for s in names} | {"brent": "Brent", "iron_ore": "minério de ferro"}
     corr_rows = [[label[a], label[b], *rest] for a, b, *rest in corr_rows]
     vol_rows = [[label[a], v] for a, v in vol_rows]
@@ -298,6 +317,12 @@ def main(first: int, last: int) -> None:
             "A mediana de todas as faixas mistura a mudança de salário com a mudança de idade do setor.",
             "",
             md_table(["ano", *(names[s] for s in order)], real_rows),
+            "",
+            "## Faixa de 3 a 7 anos ao longo do tempo (leitura sem teste)",
+            f"Mediana real (R$ de {last}) e vínculos da faixa da H1, em cada ano. Não foi registrada",
+            "como hipótese; é descritiva. Em branco: menos de 30 vínculos.",
+            "",
+            md_table(["ano", *(names[s] for s in H3_SECTORS)], early_rows),
             "",
             "## Vínculos na base final por ano",
             md_table(["ano", "vínculos"], funnel),
